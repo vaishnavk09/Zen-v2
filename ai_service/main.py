@@ -12,11 +12,12 @@ try:
     from ai_service.config import settings
     from ai_service.graph import run_zen_agent, AgentState
     from ai_service.vector_store import get_vector_retriever
+    from ai_service.memory_store import get_conversation_history, clear_conversation_history
 except ModuleNotFoundError:
     from config import settings
     from graph import run_zen_agent, AgentState
     from vector_store import get_vector_retriever
-
+    from memory_store import get_conversation_history, clear_conversation_history
 
 # Setup Logging
 logging.basicConfig(
@@ -27,8 +28,8 @@ logger = logging.getLogger("zen_ai_service")
 
 app = FastAPI(
     title="Zen AI Microservice",
-    description="FastAPI + LangGraph + LangChain RAG microservice for Zen Wellness platform",
-    version="2.0.0",
+    description="FastAPI + LangGraph + LangChain RAG microservice with Guardrails and Memory for Zen Wellness platform",
+    version="2.1.0",
 )
 
 # CORS Setup
@@ -56,6 +57,7 @@ class ChatResponse(BaseModel):
     confidence: float
     matched_pattern: str
     is_crisis: bool
+    is_blocked: bool = False
     conversation_id: Optional[str] = None
 
 class IngestRequest(BaseModel):
@@ -67,8 +69,7 @@ class IngestRequest(BaseModel):
 
 @app.on_event("startup")
 async def startup_event():
-    logger.info("🚀 Starting Zen AI Microservice...")
-    # Warm up vector store retriever asynchronously
+    logger.info("🚀 Starting Zen AI Microservice with Guardrails and Memory...")
     try:
         get_vector_retriever(k=4)
         logger.info("✅ Vector store retriever pre-warmed successfully.")
@@ -86,7 +87,22 @@ def health_check():
         "environment": settings.environment,
         "llm_model": settings.llm_model,
         "embedding_model": settings.embedding_model_name,
+        "guardrails": True,
+        "memory_store": True,
     }
+
+@app.get("/conversations/{conversation_id}")
+def get_conversation(conversation_id: str):
+    """Fetch persistent conversation history per conversation ID."""
+    history = get_conversation_history(conversation_id, max_messages=20)
+    return {"success": True, "conversation_id": conversation_id, "data": history}
+
+@app.delete("/conversations/{conversation_id}")
+def delete_conversation(conversation_id: str):
+    """Clear conversation history for a given session."""
+    clear_conversation_history(conversation_id)
+    return {"success": True, "message": f"Cleared memory for conversation {conversation_id}"}
+
 
 @app.post("/initialize")
 def initialize_llm():

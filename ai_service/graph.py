@@ -10,19 +10,22 @@ try:
         CRISIS_KEYWORDS,
         CRISIS_RESPONSE_PAYLOAD,
         FEW_SHOT_EXAMPLES,
-        SYSTEM_PROMPT_TEMPLATE,
+        STRUCTURED_SYSTEM_PROMPT,
     )
     from ai_service.vector_store import retrieve_documents
+    from ai_service.guardrails import evaluate_input_guardrails, evaluate_output_guardrails
+    from ai_service.memory_store import get_conversation_history, save_message
 except ModuleNotFoundError:
     from config import settings
     from knowledge_base import (
         CRISIS_KEYWORDS,
         CRISIS_RESPONSE_PAYLOAD,
         FEW_SHOT_EXAMPLES,
-        SYSTEM_PROMPT_TEMPLATE,
+        STRUCTURED_SYSTEM_PROMPT,
     )
     from vector_store import retrieve_documents
-
+    from guardrails import evaluate_input_guardrails, evaluate_output_guardrails
+    from memory_store import get_conversation_history, save_message
 
 logger = logging.getLogger(__name__)
 
@@ -33,8 +36,9 @@ class AgentState(TypedDict):
     conversation_id: Optional[str]
     user_context: Optional[str]
     chat_history: List[Dict[str, str]]
+    is_blocked: bool
+    blocked_response: Optional[str]
     is_crisis: bool
-    crisis_response: Optional[str]
     retrieved_docs: List[Document]
     context_text: str
     llm_response: str
@@ -45,41 +49,52 @@ class AgentState(TypedDict):
 
 # ─── NODE FUNCTIONS ───────────────────────────────────────────────────────────
 
-def crisis_detector_node(state: AgentState) -> Dict[str, Any]:
-    """Node 1: Check user message against high-risk self-harm and crisis keywords."""
-    msg_lower = state["message"].lower()
-    is_crisis = any(keyword in msg_lower for keyword in CRISIS_KEYWORDS)
-    
-    if is_crisis:
-        logger.warning("🚨 Crisis keyword detected in message: %s", state["message"][:30])
+def input_guardrails_node(state: AgentState) -> Dict[str, Any]:
+    """Node 1: Evaluates input against prompt injection, medical boundaries, & crisis terms."""
+    result = evaluate_input_guardrails(state["message"])
+
+    if result.is_blocked:
+        logger.warning("🛡️ Input Guardrail Triggered: reason=%s, category=%s", result.reason, result.category)
         return {
-            "is_crisis": True,
-            "crisis_response": CRISIS_RESPONSE_PAYLOAD,
-            "intent": "crisis",
-            "matched_pattern": "crisis_interceptor",
+            "is_blocked": True,
+            "blocked_response": result.response,
+            "is_crisis": (result.category == "crisis"),
+            "intent": result.category or "guardrail",
+            "matched_pattern": result.reason or "guardrail_blocked",
             "confidence": 100.0,
-            "final_answer": CRISIS_RESPONSE_PAYLOAD,
+            "final_answer": result.response,
         }
+
     return {
+        "is_blocked": False,
+        "blocked_response": None,
         "is_crisis": False,
-        "crisis_response": None,
     }
 
-def crisis_response_node(state: AgentState) -> Dict[str, Any]:
-    """Short-circuit node for crisis handling."""
-    return {"final_answer": state.get("crisis_response") or CRISIS_RESPONSE_PAYLOAD}
+def memory_manager_node(state: AgentState) -> Dict[str, Any]:
+    """Node 2: Loads past conversation history from persistent SQLite memory store."""
+    conv_id = state.get("conversation_id")
+    existing_history = state.get("chat_history") or []
+
+    # If memory store has history for this session, load it
+    if conv_id:
+        db_history = get_conversation_history(conv_id, max_messages=10)
+        if db_history:
+            return {"chat_history": db_history}
+
+    return {"chat_history": existing_history}
 
 def context_fusion_node(state: AgentState) -> Dict[str, Any]:
-    """Node 2: Formats recent mood and journal entries into contextual string."""
+    """Node 3: Formats recent mood and journal entries into contextual string."""
     raw_context = state.get("user_context")
     if not raw_context or not raw_context.strip():
-        formatted_context = "No previous mood or journal entries logged."
+        formatted_context = "No recent mood or journal entries logged."
     else:
         formatted_context = raw_context.strip()
     return {"user_context": formatted_context}
 
 def retrieval_node(state: AgentState) -> Dict[str, Any]:
-    """Node 3: Semantic retrieval over mental health knowledge base."""
+    """Node 4: Semantic RAG retrieval over mental health knowledge base."""
     docs = retrieve_documents(state["message"], k=4)
     context_str = "\n\n".join([f"- {doc.page_content}" for doc in docs])
     return {
@@ -88,12 +103,12 @@ def retrieval_node(state: AgentState) -> Dict[str, Any]:
     }
 
 def reasoning_llm_node(state: AgentState) -> Dict[str, Any]:
-    """Node 4: Generates response using LangChain ChatGroq (or fallback)."""
+    """Node 5: Generates empathetic response using LangChain Groq LLaMA 3.3 70B (or fallback)."""
     user_msg = state["message"]
     user_ctx = state.get("user_context", "No context.")
     kb_ctx = state.get("context_text", "No KB context.")
 
-    system_prompt = SYSTEM_PROMPT_TEMPLATE.format(
+    system_prompt = STRUCTURED_SYSTEM_PROMPT.format(
         user_context=user_ctx,
         few_shot_examples=FEW_SHOT_EXAMPLES,
         context=kb_ctx,
@@ -101,7 +116,6 @@ def reasoning_llm_node(state: AgentState) -> Dict[str, Any]:
 
     llm_answer = None
 
-    # 1. Try Groq LLM if API Key is available
     if settings.groq_api_key:
         try:
             from langchain_groq import ChatGroq
@@ -113,8 +127,8 @@ def reasoning_llm_node(state: AgentState) -> Dict[str, Any]:
             )
 
             messages = [SystemMessage(content=system_prompt)]
-            
-            # Append chat history
+
+            # Include conversation memory history
             for h in state.get("chat_history", []):
                 role = h.get("role") or ("human" if h.get("isUser") else "ai")
                 content = h.get("content") or h.get("message") or ""
@@ -130,7 +144,6 @@ def reasoning_llm_node(state: AgentState) -> Dict[str, Any]:
         except Exception as e:
             logger.error("Groq LLM invocation error: %s. Using fallback.", str(e))
 
-    # 2. Fallback response generator if Groq is unavailable or failed
     if not llm_answer:
         llm_answer = (
             f"I hear you, and I want to support you through this. "
@@ -141,15 +154,15 @@ def reasoning_llm_node(state: AgentState) -> Dict[str, Any]:
 
     return {"llm_response": llm_answer}
 
-def intent_recommendation_node(state: AgentState) -> Dict[str, Any]:
-    """Node 5: Classifies intent and attaches guided exercise recommendation links."""
+def output_guardrails_node(state: AgentState) -> Dict[str, Any]:
+    """Node 6: Evaluates output against medical boundaries & appends guided exercise links."""
     msg_lower = state["message"].lower()
-    bot_response = state.get("llm_response", "")
+    raw_answer = state.get("llm_response", "")
 
     # Intent classification
     intent = "general"
     matched_pattern = "general_support"
-    confidence = 80.0
+    confidence = 85.0
 
     if any(w in msg_lower for w in ["anxious", "anxiety", "panic", "worried", "nervous"]):
         intent = "anxiety"
@@ -172,25 +185,29 @@ def intent_recommendation_node(state: AgentState) -> Dict[str, Any]:
         matched_pattern = "greeting_keywords"
         confidence = 100.0
 
-    # Attach breathing exercises link if relevant
-    breathing_intents = ["anxiety", "panic", "stress", "overwhelmed"]
-    if intent in breathing_intents and "guided breathing" not in bot_response.lower():
-        bot_response += "\n\nI notice you might be experiencing tension or anxiety. Would you like to try one of our guided breathing exercises? [Click here to access guided breathing exercises](/breathing-exercises)"
+    # Evaluate output guardrails
+    final_output = evaluate_output_guardrails(raw_answer, intent)
+
+    # Save to persistent conversation memory
+    conv_id = state.get("conversation_id")
+    if conv_id:
+        save_message(conv_id, "user", state["message"], state.get("user_id"))
+        save_message(conv_id, "assistant", final_output, state.get("user_id"))
 
     return {
         "intent": intent,
         "matched_pattern": matched_pattern,
         "confidence": confidence,
-        "final_answer": bot_response,
+        "final_answer": final_output,
     }
 
 # ─── ROUTING LOGIC ────────────────────────────────────────────────────────────
 
-def route_after_crisis(state: AgentState) -> str:
-    """Branch based on whether crisis was detected."""
-    if state.get("is_crisis"):
-        return "crisis_response_node"
-    return "context_fusion_node"
+def route_after_input_guardrail(state: AgentState) -> str:
+    """Branch based on input guardrail results."""
+    if state.get("is_blocked"):
+        return END
+    return "memory_manager"
 
 # ─── COMPILE LANGGRAPH WORKFLOW ───────────────────────────────────────────────
 
@@ -198,37 +215,37 @@ def build_zen_agent():
     workflow = StateGraph(AgentState)
 
     # Add Nodes
-    workflow.add_node("crisis_detector", crisis_detector_node)
-    workflow.add_node("crisis_response_node", crisis_response_node)
+    workflow.add_node("input_guardrails", input_guardrails_node)
+    workflow.add_node("memory_manager", memory_manager_node)
     workflow.add_node("context_fusion", context_fusion_node)
     workflow.add_node("retrieval", retrieval_node)
     workflow.add_node("reasoning_llm", reasoning_llm_node)
-    workflow.add_node("intent_recommendation", intent_recommendation_node)
+    workflow.add_node("output_guardrails", output_guardrails_node)
 
-    # Entry point
-    workflow.set_entry_point("crisis_detector")
+    # Set Entry Point
+    workflow.set_entry_point("input_guardrails")
 
-    # Conditional Branching after Crisis Detector
+    # Conditional Branching after Input Guardrails
     workflow.add_conditional_edges(
-        "crisis_detector",
-        route_after_crisis,
+        "input_guardrails",
+        route_after_input_guardrail,
         {
-            "crisis_response_node": "crisis_response_node",
-            "context_fusion_node": "context_fusion",
+            END: END,
+            "memory_manager": "memory_manager",
         }
     )
 
-    # Sequential Flow
-    workflow.add_edge("crisis_response_node", END)
+    # Sequential Pipeline Flow
+    workflow.add_edge("memory_manager", "context_fusion")
     workflow.add_edge("context_fusion", "retrieval")
     workflow.add_edge("retrieval", "reasoning_llm")
-    workflow.add_edge("reasoning_llm", "intent_recommendation")
-    workflow.add_edge("intent_recommendation", END)
+    workflow.add_edge("reasoning_llm", "output_guardrails")
+    workflow.add_edge("output_guardrails", END)
 
     app = workflow.compile()
     return app
 
-# Graph Singleton
+# Singleton Agent Instance
 zen_agent = build_zen_agent()
 
 def run_zen_agent(
@@ -244,8 +261,9 @@ def run_zen_agent(
         "conversation_id": conversation_id,
         "user_context": user_context,
         "chat_history": chat_history or [],
+        "is_blocked": False,
+        "blocked_response": None,
         "is_crisis": False,
-        "crisis_response": None,
         "retrieved_docs": [],
         "context_text": "",
         "llm_response": "",
