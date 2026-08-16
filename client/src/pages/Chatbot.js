@@ -346,9 +346,9 @@ const Chatbot = () => {
           }}
         >
           <AnimatePresence>
-            {messages.map((msg) => (
+            {messages.map((msg, index) => (
               <motion.div
-                key={msg._id}
+                key={msg._id || `msg-${index}-${msg.createdAt || Date.now()}`}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
@@ -390,9 +390,9 @@ const Chatbot = () => {
               }}
             >
               <Stack direction="row" spacing={0.7} justifyContent="center">
-                {[0, 0.15, 0.3].map((delay) => (
+                {[0, 0.15, 0.3].map((delay, idx) => (
                   <Box
-                    key={delay}
+                    key={`typing-dot-${idx}`}
                     component={motion.div}
                     animate={{ y: [0, -4, 0] }}
                     transition={{ repeat: Infinity, duration: 0.6, delay }}

@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 const User = require('../models/User');
 
 // Protect routes
@@ -22,24 +23,29 @@ exports.protect = async (req, res, next) => {
   }
 
   try {
-    // Skip MongoDB check in development mode
-    if (process.env.SKIP_MONGO === 'false') {
-      // For development without MongoDB, we'll use a mock user
-      if (token === 'mock-jwt-token-for-development') {
-        req.user = {
-          id: '60d21b4667d0d8992e610c85',
-          _id: '60d21b4667d0d8992e610c85',
-          name: 'Test User',
-          email: 'test@example.com'
-        };
-        return next();
+    const secret = process.env.JWT_SECRET || 'secret';
+    const decoded = jwt.verify(token, secret);
+
+    // If Mongo is connected, attempt fetching full user model
+    if (mongoose.connection.readyState === 1 && process.env.SKIP_MONGO !== 'true') {
+      try {
+        const user = await User.findById(decoded.id);
+        if (user) {
+          req.user = user;
+          return next();
+        }
+      } catch (dbErr) {
+        console.warn('MongoDB query warning in auth middleware, using decoded token details.');
       }
     }
 
-    // Verify token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    req.user = await User.findById(decoded.id);
+    // Fallback user object when Mongo is skipped or offline
+    req.user = {
+      id: decoded.id || '60d21b4667d0d8992e610c85',
+      _id: decoded.id || '60d21b4667d0d8992e610c85',
+      name: decoded.name || 'Zen User',
+      email: decoded.email || 'user@example.com'
+    };
 
     next();
   } catch (err) {
@@ -48,4 +54,5 @@ exports.protect = async (req, res, next) => {
       message: 'Not authorized to access this route'
     });
   }
-}; 
+};
+ 

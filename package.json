@@ -4,10 +4,11 @@
   "description": "A mindfulness and well-being application",
   "main": "index.js",
   "scripts": {
-    "start": "cd server && npm start",
-    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "start": "npm run dev",
+    "ai": "cd ai_service && .\\venv\\Scripts\\python.exe -m uvicorn main:app --port 8000",
     "server": "cd server && npm start",
     "client": "cd client && npm start",
+    "dev": "concurrently \"npm run ai\" \"npm run server\" \"npm run client\"",
     "install-all": "npm install && cd server && npm install && cd ../client && npm install",
     "build": "cd client && npm run build",
     "test": "echo \"Error: no test specified\" && exit 1"

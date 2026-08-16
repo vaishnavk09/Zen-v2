@@ -4,12 +4,15 @@
  */
 const express = require('express');
 const router = express.Router();
+const axios = require('axios');
 const Chat = require('../models/Chat');
 const Mood = require('../models/Mood');
 const Journal = require('../models/Journal');
 const { protect: auth } = require('../middleware/auth');
 const crisisDetection = require('../middleware/crisisDetection');
 const { chat: ragChat, chatStream, initRagChain } = require('../langchain/ragChain');
+
+const PYTHON_SERVICE_URL = process.env.PYTHON_SERVICE_URL || 'http://localhost:8000';
 
 // ─── Warm up RAG chain at route load time ─────────────────────────────────
 initRagChain().catch((err) =>
@@ -52,7 +55,7 @@ router.get('/messages', auth, async (req, res) => {
   }
 });
 
-// ─── POST /api/chatbot/message — Standard RAG-powered response ────────────
+// ─── POST /api/chatbot/message — Python RAG-powered response ────────────
 router.post('/message', auth, crisisDetection, async (req, res) => {
   try {
     const { message } = req.body;
@@ -66,7 +69,23 @@ router.post('/message', auth, crisisDetection, async (req, res) => {
     }
 
     const userContext = await getUserWellnessContext(userId);
-    const replyText = await ragChat({ message: message.trim(), userId, userContext });
+    let replyText = '';
+
+    // Attempt Python AI microservice first
+    try {
+      const pyRes = await axios.post(`${PYTHON_SERVICE_URL}/chat`, {
+        message: message.trim(),
+        user_id: userId.toString(),
+        user_context: userContext,
+      }, { timeout: 15000 });
+
+      if (pyRes.data && pyRes.data.response) {
+        replyText = pyRes.data.response;
+      }
+    } catch (pyErr) {
+      console.warn(`Python AI service unavailable (${pyErr.message}), using fallback LangChain engine.`);
+      replyText = await ragChat({ message: message.trim(), userId, userContext });
+    }
 
     const userMessage = {
       _id: `user-${Date.now()}`,
@@ -93,7 +112,7 @@ router.post('/message', auth, crisisDetection, async (req, res) => {
   }
 });
 
-// ─── POST /api/chatbot/stream — SSE Token Streaming RAG Response ────────
+// ─── POST /api/chatbot/stream — SSE Token Streaming Response ────────
 router.post('/stream', auth, crisisDetection, async (req, res) => {
   try {
     const { message } = req.body;
@@ -103,40 +122,71 @@ router.post('/stream', auth, crisisDetection, async (req, res) => {
       return res.status(400).json({ success: false, error: 'Message cannot be empty' });
     }
 
-    // Set Server-Sent Events headers
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Connection', 'keep-alive');
 
     const userContext = await getUserWellnessContext(userId);
 
-    let accumulatedAnswer = '';
-    await chatStream({
-      message: message.trim(),
-      userId,
-      userContext,
-      onToken: (token) => {
-        accumulatedAnswer += token;
-        res.write(`data: ${JSON.stringify({ token })}\n\n`);
-      }
-    });
+    // Try streaming directly from Python service
+    let streamedViaPython = false;
+    try {
+      const pyStreamResponse = await axios({
+        method: 'post',
+        url: `${PYTHON_SERVICE_URL}/chat/stream`,
+        data: {
+          message: message.trim(),
+          user_id: userId.toString(),
+          user_context: userContext,
+        },
+        responseType: 'stream',
+        timeout: 20000,
+      });
 
-    const userMessage = {
-      _id: `user-${Date.now()}`,
-      message: message.trim(),
-      isUser: true,
-      createdAt: new Date().toISOString(),
-    };
+      pyStreamResponse.data.on('data', (chunk) => {
+        res.write(chunk);
+      });
 
-    const botMessage = {
-      _id: `bot-${Date.now()}`,
-      message: accumulatedAnswer,
-      isUser: false,
-      createdAt: new Date().toISOString(),
-    };
+      await new Promise((resolve, reject) => {
+        pyStreamResponse.data.on('end', resolve);
+        pyStreamResponse.data.on('error', reject);
+      });
 
-    res.write(`data: ${JSON.stringify({ done: true, data: { userMessage, botMessage } })}\n\n`);
-    res.end();
+      streamedViaPython = true;
+      res.end();
+    } catch (pyStreamErr) {
+      console.warn(`Python streaming error (${pyStreamErr.message}). Falling back to local JS stream.`);
+    }
+
+    if (!streamedViaPython) {
+      let accumulatedAnswer = '';
+      await chatStream({
+        message: message.trim(),
+        userId,
+        userContext,
+        onToken: (token) => {
+          accumulatedAnswer += token;
+          res.write(`data: ${JSON.stringify({ token })}\n\n`);
+        }
+      });
+
+      const userMessage = {
+        _id: `user-${Date.now()}`,
+        message: message.trim(),
+        isUser: true,
+        createdAt: new Date().toISOString(),
+      };
+
+      const botMessage = {
+        _id: `bot-${Date.now()}`,
+        message: accumulatedAnswer,
+        isUser: false,
+        createdAt: new Date().toISOString(),
+      };
+
+      res.write(`data: ${JSON.stringify({ done: true, data: { userMessage, botMessage } })}\n\n`);
+      res.end();
+    }
 
   } catch (error) {
     console.error('Streaming RAG chatbot error:', error.message);

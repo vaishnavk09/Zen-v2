@@ -20,6 +20,26 @@ services:
       timeout: 5s
       retries: 5
 
+  # ── Python AI Service (FastAPI + LangGraph) ────────────────────────────────
+  ai_service:
+    build:
+      context: ./ai_service
+      dockerfile: Dockerfile
+    container_name: zen-ai-service
+    restart: unless-stopped
+    environment:
+      - PORT=8000
+      - GROQ_API_KEY=${GROQ_API_KEY}
+    ports:
+      - "8000:8000"
+    networks:
+      - zen-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
   # ── Express API Server ─────────────────────────────────────────────────────
   server:
     build:
@@ -34,11 +54,14 @@ services:
       - JWT_SECRET=${JWT_SECRET}
       - GROQ_API_KEY=${GROQ_API_KEY}
       - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - PYTHON_SERVICE_URL=http://ai_service:8000
     ports:
       - "5000:5000"
     depends_on:
       mongo:
         condition: service_healthy
+      ai_service:
+        condition: service_started
     networks:
       - zen-network
 
@@ -65,3 +88,4 @@ volumes:
 networks:
   zen-network:
     driver: bridge
+
