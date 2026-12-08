@@ -1,4 +1,7 @@
 const User = require('../models/User');
+const Chat = require('../models/Chat');
+const Journal = require('../models/Journal');
+const Mood = require('../models/Mood');
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 
@@ -152,6 +155,116 @@ exports.logout = async (req, res, next) => {
     success: true,
     message: "User logged out successfully"
   });
+};
+
+// @desc    Update current user's preferences (incl. chat-history opt-in/out)
+// @route   PUT /api/users/me/preferences
+// @access  Private
+exports.updatePreferences = async (req, res, next) => {
+  try {
+    const { theme, notifications, emailUpdates, storeChatHistory } = req.body;
+
+    if (!isMongoConnected()) {
+      return res.status(200).json({
+        success: true,
+        data: { theme, notifications, emailUpdates, storeChatHistory }
+      });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    if (theme !== undefined) user.preferences.theme = theme;
+    if (notifications !== undefined) user.preferences.notifications = notifications;
+    if (emailUpdates !== undefined) user.preferences.emailUpdates = emailUpdates;
+    if (storeChatHistory !== undefined) user.preferences.storeChatHistory = !!storeChatHistory;
+
+    await user.save();
+
+    res.status(200).json({ success: true, data: user.preferences });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Export all of the current user's data (data portability / DSAR)
+// @route   GET /api/users/me/export
+// @access  Private
+exports.exportMyData = async (req, res, next) => {
+  try {
+    if (!isMongoConnected()) {
+      return res.status(200).json({
+        success: true,
+        data: { profile: req.user, journals: [], moods: [], chats: [] }
+      });
+    }
+
+    const userId = req.user.id;
+    const [user, journals, moods, chat] = await Promise.all([
+      User.findById(userId),
+      Journal.find({ user: userId }).sort({ date: 1 }),   // decrypted via post('init')
+      Mood.find({ user: userId }).sort({ date: 1 }),       // decrypted via post('init')
+      Chat.findOne({ userId }),                            // decrypted via post('init')
+    ]);
+
+    const exportData = {
+      exportedAt: new Date().toISOString(),
+      profile: user ? {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        bio: user.bio,
+        preferences: user.preferences,
+        createdAt: user.createdAt,
+      } : null,
+      journals: journals.map(j => ({ title: j.title, content: j.content, date: j.date })),
+      moods: moods.map(m => ({ mood: m.mood, notes: m.notes, tags: m.tags, activities: m.activities, date: m.date })),
+      chats: chat ? chat.messages.map(m => ({ message: m.message, isUser: m.isUser, createdAt: m.createdAt })) : [],
+    };
+
+    res.setHeader('Content-Disposition', 'attachment; filename="zen-my-data.json"');
+    res.status(200).json({ success: true, data: exportData });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Delete current user's account and ALL associated data (erasure)
+// @route   DELETE /api/users/me
+// @access  Private
+exports.deleteAccount = async (req, res, next) => {
+  try {
+    if (!isMongoConnected()) {
+      return res.status(200).json({
+        success: true,
+        message: 'Account deletion simulated (offline mode).'
+      });
+    }
+
+    const userId = req.user.id;
+
+    const [chats, journals, moods] = await Promise.all([
+      Chat.deleteMany({ userId }),
+      Journal.deleteMany({ user: userId }),
+      Mood.deleteMany({ user: userId }),
+    ]);
+
+    await User.findByIdAndDelete(userId);
+
+    res.status(200).json({
+      success: true,
+      message: 'Your account and all associated data have been permanently deleted.',
+      deleted: {
+        chats: chats.deletedCount,
+        journals: journals.deletedCount,
+        moods: moods.deletedCount,
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
 // Helper function to get token from model and send response

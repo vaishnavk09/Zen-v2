@@ -1,4 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import {
+  SentimentVerySatisfied,
+  SentimentSatisfiedAlt,
+  SentimentNeutral,
+  SentimentDissatisfied,
+  SentimentVeryDissatisfied,
+} from '@mui/icons-material';
 import { 
   Box, 
   Typography, 
@@ -93,14 +100,15 @@ const JournalDetail = () => {
     }
   };
   
-  // Get mood emoji based on value
-  const getMoodEmoji = (value) => {
+  // Get mood icon based on value
+  const getMoodIcon = (value, sx = {}) => {
     if (!value) return null;
-    if (value >= 8) return '😄';
-    if (value >= 6) return '🙂';
-    if (value >= 4) return '😐';
-    if (value >= 2) return '😔';
-    return '😢';
+    const style = { fontSize: '1.1rem', verticalAlign: 'text-bottom', ...sx };
+    if (value >= 8) return <SentimentVerySatisfied sx={style} />;
+    if (value >= 6) return <SentimentSatisfiedAlt sx={style} />;
+    if (value >= 4) return <SentimentNeutral sx={style} />;
+    if (value >= 2) return <SentimentDissatisfied sx={style} />;
+    return <SentimentVeryDissatisfied sx={style} />;
   };
   
   // Get mood label based on value
@@ -240,7 +248,7 @@ const JournalDetail = () => {
                   <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     <HeartIcon fontSize="small" sx={{ mr: 1 }} />
                     <Typography variant="body2">
-                      Feeling {getMoodLabel(entry.mood)} {getMoodEmoji(entry.mood)}
+                      Feeling {getMoodLabel(entry.mood)} {getMoodIcon(entry.mood)}
                     </Typography>
                   </Box>
                 )}
@@ -274,8 +282,8 @@ const JournalDetail = () => {
                       size="small" 
                       icon={<TagIcon fontSize="small" />}
                       sx={{ 
-                        bgcolor: darkMode ? 'rgba(155, 145, 232, 0.14)' : 'rgba(124, 111, 224, 0.10)',
-                        color: darkMode ? '#C7BFFF' : '#5A4ABF'
+                        bgcolor: darkMode ? 'rgba(143, 184, 156, 0.14)' : 'rgba(92, 138, 107, 0.10)',
+                        color: darkMode ? '#C7BFFF' : '#3E6A4E'
                       }} 
                     />
                   ))}
@@ -294,8 +302,8 @@ const JournalDetail = () => {
               borderRadius: 3, 
               overflow: 'hidden',
               mb: 3,
-              background: darkMode ? 'rgba(124,111,224,0.22)' : 'rgba(124,111,224,0.14)',
-              border: '1px solid rgba(124,111,224,0.20)',
+              background: darkMode ? 'rgba(92,138,107,0.22)' : 'rgba(92,138,107,0.14)',
+              border: '1px solid rgba(92,138,107,0.20)',
               color: 'text.primary'
             }}
           >
@@ -313,8 +321,8 @@ const JournalDetail = () => {
                   <Typography variant="h3" sx={{ mr: 2 }}>
                     {entry.mood}/10
                   </Typography>
-                  <Typography variant="h3">
-                    {getMoodEmoji(entry.mood)}
+                  <Typography variant="h3" component="div" sx={{ color: 'primary.main', display: 'flex' }}>
+                    {getMoodIcon(entry.mood, { fontSize: '2.4rem' })}
                   </Typography>
                 </Box>
               </Box>

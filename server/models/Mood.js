@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { encrypt, decrypt } = require('../utils/encryption');
 
 const MoodSchema = new mongoose.Schema({
   mood: {
@@ -34,4 +35,28 @@ const MoodSchema = new mongoose.Schema({
   }
 });
 
-module.exports = mongoose.model('Mood', MoodSchema); 
+// ─── Encrypt the free-text `notes` field at rest (AES-256-GCM) ─────────────
+// notes can contain sensitive personal disclosures, same class as journals/chat.
+MoodSchema.pre('save', function (next) {
+  if (this.isModified('notes') && this.notes) {
+    this.notes = encrypt(this.notes);
+  }
+  next();
+});
+
+// findByIdAndUpdate / findOneAndUpdate bypass document middleware, so encrypt
+// the notes in the update payload here too.
+MoodSchema.pre('findOneAndUpdate', function (next) {
+  const update = this.getUpdate() || {};
+  if (update.notes) update.notes = encrypt(update.notes);
+  if (update.$set && update.$set.notes) update.$set.notes = encrypt(update.$set.notes);
+  this.setUpdate(update);
+  next();
+});
+
+// Transparently decrypt when documents are loaded.
+MoodSchema.post('init', function (doc) {
+  if (doc && doc.notes) doc.notes = decrypt(doc.notes);
+});
+
+module.exports = mongoose.model('Mood', MoodSchema);

@@ -7,7 +7,7 @@
 /* CTA Strip */
 .footer-cta-strip {
   padding: 80px 24px;
-  background: linear-gradient(135deg, var(--zen-primary-dark) 0%, var(--zen-primary) 50%, rgba(135,211,248,0.6) 100%);
+  background: linear-gradient(135deg, var(--zen-primary-dark) 0%, var(--zen-primary) 50%, rgba(217,180,138,0.6) 100%);
   position: relative;
   overflow: hidden;
 }

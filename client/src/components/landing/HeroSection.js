@@ -5,6 +5,7 @@ import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import Container from "@mui/material/Container";
+import { Leaf, ShieldCheck, Star, CheckCircle2, Flame, Smile } from "lucide-react";
 import "./HeroSection.css";
 
 const FloatingCard = ({ icon, label, value, className }) => (
@@ -29,7 +30,8 @@ const HeroSection = () => (
         {/* Left: text */}
         <Stack spacing={3} className="hero-text-col">
           <Chip
-            label="🌿 Mental Wellness Platform"
+            icon={<Leaf size={15} />}
+            label="Mental Wellness Platform"
             size="small"
             sx={{
               alignSelf: "flex-start",
@@ -88,10 +90,10 @@ const HeroSection = () => (
                 px: 4,
                 py: 1.4,
                 background: "linear-gradient(135deg, var(--zen-primary) 0%, var(--zen-primary-dark) 100%)",
-                boxShadow: "0 8px 28px rgba(124,111,224,0.35)",
+                boxShadow: "0 8px 28px rgba(92,138,107,0.35)",
                 "&:hover": {
                   transform: "translateY(-2px)",
-                  boxShadow: "0 14px 36px rgba(124,111,224,0.45)",
+                  boxShadow: "0 14px 36px rgba(92,138,107,0.45)",
                   background: "linear-gradient(135deg, var(--zen-primary-light) 0%, var(--zen-primary) 100%)",
                 },
                 transition: "all 0.25s ease",
@@ -127,9 +129,9 @@ const HeroSection = () => (
 
           {/* Trust strip */}
           <Stack direction="row" spacing={3} className="hero-trust-strip">
-            <span>✅ Free to start</span>
-            <span>🔒 Private &amp; encrypted</span>
-            <span>⭐ 4.9 rated</span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><CheckCircle2 size={15} /> Free to start</span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><ShieldCheck size={15} /> Private &amp; encrypted</span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Star size={15} /> 4.9 rated</span>
           </Stack>
         </Stack>
 
@@ -143,13 +145,13 @@ const HeroSection = () => (
             />
 
             <FloatingCard
-              icon="🧘"
+              icon={<Flame size={20} />}
               label="Daily Streak"
               value="7 days"
               className="hero-float-card--top"
             />
             <FloatingCard
-              icon="😊"
+              icon={<Smile size={20} />}
               label="Mood today"
               value="Calm"
               className="hero-float-card--bottom"

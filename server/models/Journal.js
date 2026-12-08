@@ -36,6 +36,15 @@ JournalSchema.pre('save', function (next) {
   next();
 });
 
+// findByIdAndUpdate / findOneAndUpdate bypass document middleware — encrypt here too.
+JournalSchema.pre('findOneAndUpdate', function (next) {
+  const update = this.getUpdate() || {};
+  if (update.content) update.content = encrypt(update.content);
+  if (update.$set && update.$set.content) update.$set.content = encrypt(update.$set.content);
+  this.setUpdate(update);
+  next();
+});
+
 // Transparently decrypt content when retrieving documents
 JournalSchema.post('init', function (doc) {
   if (doc && doc.content) {

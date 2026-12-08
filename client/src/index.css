@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700;800&family=Lato:wght@300;400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Urbanist:wght@300;400;500;600;700;800&family=Lato:wght@300;400;700&display=swap');
 
 * {
   margin: 0;
@@ -8,24 +8,24 @@
 
 /* ── Zen Design Tokens ─────────────────────────────────────────── */
 :root {
-  --zen-primary:        #7C6FE0;
-  --zen-primary-light:  #9B91E8;
-  --zen-primary-dark:   #5A4ABF;
-  --zen-primary-10:     rgba(124, 111, 224, 0.10);
-  --zen-primary-20:     rgba(124, 111, 224, 0.20);
-  --zen-accent:         #87D3F8;
-  --zen-accent-soft:    rgba(135, 211, 248, 0.20);
-  --zen-lavender:       #E6E6FA;
-  --zen-bg:             #F8F7FF;
-  --zen-bg-2:           #F0EFFE;
+  --zen-primary:        #5C8A6B;
+  --zen-primary-light:  #8FB89C;
+  --zen-primary-dark:   #3E6A4E;
+  --zen-primary-10:     rgba(92, 138, 107, 0.10);
+  --zen-primary-20:     rgba(92, 138, 107, 0.20);
+  --zen-accent:         #D9B48A;
+  --zen-accent-soft:    rgba(217, 180, 138, 0.20);
+  --zen-lavender:       #DCE8E0;
+  --zen-bg:             #F6F8F4;
+  --zen-bg-2:           #ECF2EE;
   --zen-surface:        #FFFFFF;
-  --zen-text-primary:   #1A1A2E;
-  --zen-text-secondary: #64607A;
-  --zen-text-muted:     #9896A8;
-  --zen-dark:           #12101F;
-  --zen-shadow-sm:      0 2px 12px rgba(124, 111, 224, 0.08);
-  --zen-shadow-md:      0 8px 32px rgba(124, 111, 224, 0.14);
-  --zen-shadow-lg:      0 20px 60px rgba(124, 111, 224, 0.20);
+  --zen-text-primary:   #23302A;
+  --zen-text-secondary: #596860;
+  --zen-text-muted:     #8A968F;
+  --zen-dark:           #121A15;
+  --zen-shadow-sm:      0 2px 12px rgba(92, 138, 107, 0.08);
+  --zen-shadow-md:      0 8px 32px rgba(92, 138, 107, 0.14);
+  --zen-shadow-lg:      0 20px 60px rgba(92, 138, 107, 0.20);
   --zen-glass-bg:       rgba(255, 255, 255, 0.70);
   --zen-glass-border:   rgba(255, 255, 255, 0.60);
   --zen-radius-sm:      12px;
@@ -58,12 +58,12 @@ code {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #7C6FE0;
+  background: #5C8A6B;
   border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #5a4abf;
+  background: #3E6A4E;
 }
 
 /* Animations */
@@ -120,7 +120,7 @@ code {
 .zen-page-dotgrid {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle at 1px 1px, rgba(124, 111, 224, 0.05) 1px, transparent 0);
+  background-image: radial-gradient(circle at 1px 1px, rgba(92, 138, 107, 0.05) 1px, transparent 0);
   background-size: 30px 30px;
   pointer-events: none;
   z-index: 0;
@@ -139,7 +139,7 @@ code {
   height: 280px;
   top: -110px;
   right: -90px;
-  background: radial-gradient(circle, rgba(124, 111, 224, 0.12) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(92, 138, 107, 0.12) 0%, transparent 70%);
 }
 
 .zen-page-blob--two {
@@ -147,7 +147,7 @@ code {
   height: 240px;
   bottom: -120px;
   left: -80px;
-  background: radial-gradient(circle, rgba(135, 211, 248, 0.12) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(217, 180, 138, 0.12) 0%, transparent 70%);
 }
 
 .zen-floating-pill {
@@ -190,11 +190,11 @@ code {
 
 /* Shared feature-page system */
 .zen-feature-title {
-  font-family: 'Urbanist', sans-serif;
-  font-size: clamp(1.8rem, 2.4vw, 2.35rem);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-family: 'Fraunces', 'Urbanist', serif;
+  font-size: clamp(1.9rem, 2.6vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.008em;
   color: var(--zen-primary-dark);
 }
 
@@ -207,14 +207,14 @@ code {
 
 .zen-feature-card {
   border-radius: 24px !important;
-  border: 1px solid rgba(124, 111, 224, 0.14);
+  border: 1px solid rgba(92, 138, 107, 0.14);
   background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 10px 28px rgba(124, 111, 224, 0.10);
+  box-shadow: 0 10px 28px rgba(92, 138, 107, 0.10);
 }
 
 .zen-feature-card-soft {
   border-radius: 20px !important;
-  border: 1px solid rgba(124, 111, 224, 0.12);
+  border: 1px solid rgba(92, 138, 107, 0.12);
   background: rgba(248, 247, 255, 0.82);
 }
 

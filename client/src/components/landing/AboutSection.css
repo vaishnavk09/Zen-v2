@@ -64,7 +64,7 @@
   background: var(--zen-bg);
   border-radius: var(--zen-radius-md);
   padding: 28px 24px;
-  border: 1px solid rgba(124,111,224,0.08);
+  border: 1px solid rgba(92,138,107,0.08);
   box-shadow: var(--zen-shadow-sm);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
@@ -80,7 +80,7 @@
 
 .about-stat-tile--accent {
   background: linear-gradient(135deg, var(--zen-primary-10), var(--zen-accent-soft));
-  border-color: rgba(124,111,224,0.14);
+  border-color: rgba(92,138,107,0.14);
 }
 
 .about-stat-tile__value {

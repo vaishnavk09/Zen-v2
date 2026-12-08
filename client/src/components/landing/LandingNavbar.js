@@ -58,7 +58,7 @@ const LandingNavbar = () => {
         backdropFilter: "blur(18px)",
         WebkitBackdropFilter: "blur(18px)",
         borderBottom: scrolled
-          ? "1px solid rgba(124,111,224,0.12)"
+          ? "1px solid rgba(92,138,107,0.12)"
           : "1px solid transparent",
         transition: "all 0.35s ease",
       }}
@@ -180,6 +180,14 @@ const LandingNavbar = () => {
               >
                 <MenuItem disabled>
                   {user?.name || "User"}
+                </MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    handleProfileClose();
+                    navigate("/settings");
+                  }}
+                >
+                  Privacy & Data
                 </MenuItem>
                 <MenuItem
                   onClick={async () => {

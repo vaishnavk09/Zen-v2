@@ -22,7 +22,7 @@
 .hero-blob--purple {
   width: 600px;
   height: 600px;
-  background: radial-gradient(circle, rgba(124, 111, 224, 0.22) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(92, 138, 107, 0.22) 0%, transparent 70%);
   top: -100px;
   right: -80px;
 }
@@ -30,7 +30,7 @@
 .hero-blob--blue {
   width: 500px;
   height: 500px;
-  background: radial-gradient(circle, rgba(135, 211, 248, 0.20) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(217, 180, 138, 0.20) 0%, transparent 70%);
   bottom: -100px;
   right: 80px;
 }
@@ -90,7 +90,7 @@
 .hero-illustration {
   width: 100%;
   max-width: 480px;
-  filter: drop-shadow(0 30px 70px rgba(124, 111, 224, 0.25));
+  filter: drop-shadow(0 30px 70px rgba(92, 138, 107, 0.25));
   animation: hero-float 6s ease-in-out infinite;
 }
 

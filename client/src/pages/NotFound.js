@@ -63,7 +63,7 @@ const NotFound = () => {
             <SadIcon 
               sx={{ 
                 fontSize: 120, 
-                color: darkMode ? 'rgba(155, 145, 232, 0.75)' : 'rgba(124, 111, 224, 0.72)',
+                color: darkMode ? 'rgba(143, 184, 156, 0.75)' : 'rgba(92, 138, 107, 0.72)',
                 mb: 2
               }} 
             />
@@ -78,7 +78,7 @@ const NotFound = () => {
             sx={{ 
               fontWeight: 700, 
               fontSize: { xs: '4rem', md: '6rem' },
-              color: darkMode ? '#9B91E8' : '#5A4ABF',
+              color: darkMode ? '#8FB89C' : '#3E6A4E',
               mb: 2
             }}
           >

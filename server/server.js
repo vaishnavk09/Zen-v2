@@ -13,6 +13,19 @@ dotenv.config();
 // Connect to MongoDB
 connectDB();
 
+// ─── Chat retention sweep ─────────────────────────────────────────────────
+// Periodically drop chat messages older than CHAT_RETENTION_DAYS so sensitive
+// transcripts are not kept indefinitely (active users are also pruned on write).
+const { pruneAllOldChatMessages, CHAT_RETENTION_DAYS } = require('./utils/retention');
+if (CHAT_RETENTION_DAYS > 0) {
+  const runPrune = () =>
+    pruneAllOldChatMessages()
+      .then((r) => { if (r.pruned) console.log(`🧹 Chat retention: pruned ${r.pruned} message(s)`); })
+      .catch((e) => console.error('Retention prune error:', e.message));
+  setTimeout(runPrune, 30000);               // 30s after startup
+  setInterval(runPrune, 24 * 60 * 60 * 1000); // daily
+}
+
 // Initialize Express app
 const app = express();
 

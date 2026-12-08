@@ -29,26 +29,30 @@ import {
   PauseRounded as PauseIcon,
   StopRounded as StopIcon
 } from '@mui/icons-material';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Wind } from 'lucide-react';
 
-const BreathingOrb = styled(motion.div)(({ theme }) => ({
-  width: 220,
-  height: 220,
+// ─── 3D breathing sphere ───────────────────────────────────────────────────
+const Sphere = styled(motion.div)({
+  position: 'absolute',
+  width: 200,
+  height: 200,
   borderRadius: '50%',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  color: '#fff',
-  textAlign: 'center',
-  margin: '0 auto',
-  fontFamily: "'Urbanist', sans-serif",
-  fontWeight: 700,
-  letterSpacing: '0.01em',
-  border: '2px solid rgba(124,111,224,0.26)',
-  backgroundColor: '#7C6FE0',
-  boxShadow: '0 16px 38px rgba(124,111,224,0.28)'
-}));
+  display: 'grid',
+  placeItems: 'center',
+  background:
+    'radial-gradient(circle at 34% 28%, #D6E7DC 0%, #8FB89C 36%, #5C8A6B 64%, #3E6A4E 100%)',
+  boxShadow:
+    'inset -22px -26px 64px rgba(18,42,30,0.60), inset 16px 18px 46px rgba(255,255,255,0.42), 0 34px 70px rgba(46,86,62,0.42)',
+  willChange: 'transform',
+});
+
+const Aura = styled(motion.div)({
+  position: 'absolute',
+  borderRadius: '50%',
+  border: '1px solid rgba(92,138,107,0.40)',
+  pointerEvents: 'none',
+});
 
 const patternOptions = [
   { value: '4-4-4-4', label: 'Box Breathing (4-4-4-4)' },
@@ -89,44 +93,117 @@ const buildPhases = (pattern, inhale, hold1, exhale, hold2) => {
   return phases;
 };
 
-const phaseAnimation = (phase, duration) => {
-  if (phase === 'inhale') {
-    return {
-      scale: 1.26,
-      backgroundColor: '#7C6FE0',
-      color: '#FFFFFF',
-      boxShadow: '0 20px 46px rgba(124,111,224,0.35)',
-      transition: { duration, ease: 'easeInOut' }
-    };
+const phaseTarget = (phase) => {
+  switch (phase) {
+    case 'inhale': return 1.16;
+    case 'hold':   return 1.16; // stay expanded while holding
+    case 'exhale': return 0.8;
+    default:       return 1;
   }
+};
 
-  if (phase === 'hold') {
-    return {
-      scale: 1.26,
-      backgroundColor: '#5A4ABF',
-      color: '#FFFFFF',
-      boxShadow: '0 18px 40px rgba(90,74,191,0.34)',
-      transition: { duration, ease: 'easeInOut' }
-    };
-  }
+const BreathingStage = ({ phase, label, secondsLeft, running, duration }) => {
+  const reduce = useReducedMotion();
+  const dur = Math.max(0.4, duration || 1);
+  const scale = running ? phaseTarget(phase) : 0.96;
+  const trans = { duration: running ? dur : 0.8, ease: 'easeInOut' };
+  const idleTrans = { duration: 7, repeat: Infinity, ease: 'easeInOut' };
+  const dimOnExhale = running && phase === 'exhale';
 
-  if (phase === 'exhale') {
-    return {
-      scale: 0.9,
-      backgroundColor: '#87D3F8',
-      color: '#1A1A2E',
-      boxShadow: '0 14px 30px rgba(135,211,248,0.30)',
-      transition: { duration, ease: 'easeInOut' }
-    };
-  }
+  return (
+    <Box
+      sx={{
+        position: 'relative',
+        width: 300,
+        height: 300,
+        mx: 'auto',
+        my: { xs: 1, md: 2 },
+        display: 'grid',
+        placeItems: 'center',
+        perspective: '900px'
+      }}
+    >
+      {/* Expanding aura rings */}
+      {[0, 1, 2].map((i) => (
+        <Aura
+          key={i}
+          sx={{ width: 212 + i * 36, height: 212 + i * 36 }}
+          animate={
+            reduce
+              ? { opacity: 0.18 }
+              : {
+                  scale: (running ? scale : 1) * (1 + i * 0.015),
+                  opacity: running ? (dimOnExhale ? 0.1 : 0.4 - i * 0.11) : 0.22 - i * 0.05
+                }
+          }
+          transition={running ? trans : idleTrans}
+        />
+      ))}
 
-  return {
-    scale: 1,
-    backgroundColor: '#7C6FE0',
-    color: '#FFFFFF',
-    boxShadow: '0 16px 36px rgba(124,111,224,0.28)',
-    transition: { duration: 0.5, ease: 'easeInOut' }
-  };
+      {/* Soft glow halo */}
+      <Box
+        component={motion.div}
+        sx={{
+          position: 'absolute',
+          width: 236,
+          height: 236,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(92,138,107,0.45), rgba(92,138,107,0) 68%)',
+          filter: 'blur(16px)'
+        }}
+        animate={
+          reduce
+            ? { opacity: 0.4 }
+            : { scale: (running ? scale : 1) * 1.16, opacity: running ? (dimOnExhale ? 0.3 : 0.7) : 0.42 }
+        }
+        transition={trans}
+      />
+
+      {/* The sphere itself — idle breathing pulse when at rest */}
+      <Sphere
+        animate={reduce ? { scale: 0.96 } : running ? { scale } : { scale: [0.92, 1.0, 0.92] }}
+        transition={running ? trans : reduce ? { duration: 0.4 } : idleTrans}
+      >
+        <Box
+          sx={{
+            position: 'absolute',
+            top: '12%',
+            left: '16%',
+            width: '46%',
+            height: '36%',
+            borderRadius: '50%',
+            background: 'radial-gradient(circle at 32% 30%, rgba(255,255,255,0.92), rgba(255,255,255,0) 70%)',
+            filter: 'blur(3px)',
+            pointerEvents: 'none'
+          }}
+        />
+        <Box sx={{ position: 'relative', textAlign: 'center', color: '#fff', zIndex: 2, px: 1 }}>
+          <Typography sx={{ fontFamily: "'Urbanist', sans-serif", fontSize: '1.3rem', fontWeight: 700, letterSpacing: '0.01em', textShadow: '0 2px 12px rgba(18,42,30,0.5)' }}>
+            {label}
+          </Typography>
+          <Typography sx={{ fontSize: '0.92rem', opacity: 0.9, mt: 0.4, fontVariantNumeric: 'tabular-nums' }}>
+            {running ? `${secondsLeft}s` : 'Ready'}
+          </Typography>
+        </Box>
+      </Sphere>
+
+      {/* Ground contact shadow */}
+      <Box
+        component={motion.div}
+        sx={{
+          position: 'absolute',
+          bottom: 14,
+          width: 150,
+          height: 22,
+          borderRadius: '50%',
+          background: 'radial-gradient(ellipse at center, rgba(40,70,52,0.32), rgba(40,70,52,0) 70%)',
+          filter: 'blur(6px)'
+        }}
+        animate={reduce ? {} : { scaleX: running ? scale : 0.96, opacity: dimOnExhale ? 0.5 : 0.3 }}
+        transition={trans}
+      />
+    </Box>
+  );
 };
 
 const BreathingExercise = () => {
@@ -134,7 +211,7 @@ const BreathingExercise = () => {
     {
       title: 'Physical Benefits',
       icon: <PhysicalIcon />,
-      color: 'rgba(135,211,248,0.20)',
+      color: 'rgba(217,180,138,0.20)',
       items: [
         'Reduces blood pressure',
         'Improves immune function',
@@ -146,7 +223,7 @@ const BreathingExercise = () => {
     {
       title: 'Mental Benefits',
       icon: <MentalIcon />,
-      color: 'rgba(124,111,224,0.14)',
+      color: 'rgba(92,138,107,0.14)',
       items: [
         'Reduces stress and anxiety',
         'Improves focus and concentration',
@@ -158,7 +235,7 @@ const BreathingExercise = () => {
     {
       title: 'Best Practices',
       icon: <PracticeIcon />,
-      color: 'rgba(124,111,224,0.10)',
+      color: 'rgba(92,138,107,0.10)',
       items: [
         'Find a quiet, comfortable space',
         'Practice at the same time daily',
@@ -202,10 +279,6 @@ const BreathingExercise = () => {
   const sessionProgress = totalSessionSeconds > 0
     ? ((totalSessionSeconds - remainingTime) / totalSessionSeconds) * 100
     : 0;
-  const phaseProgress = currentPhase.duration > 0
-    ? ((currentPhase.duration - phaseSecondsLeft) / currentPhase.duration) * 100
-    : 0;
-
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -314,13 +387,13 @@ const BreathingExercise = () => {
           borderRadius: 3,
           overflow: 'hidden',
           background: 'rgba(255,255,255,0.78)',
-          border: '1px solid rgba(124,111,224,0.14)'
+          border: '1px solid rgba(92,138,107,0.14)'
         }}
       >
         <CardContent sx={{ p: { xs: 2.5, md: 4 } }}>
           <Grid container spacing={3}>
             <Grid item xs={12} md={5}>
-              <Box sx={{ p: { xs: 2, md: 2.5 }, borderRadius: 3, bgcolor: 'rgba(124,111,224,0.06)', border: '1px solid rgba(124,111,224,0.16)' }}>
+              <Box sx={{ p: { xs: 2, md: 2.5 }, borderRadius: 3, bgcolor: 'rgba(92,138,107,0.06)', border: '1px solid rgba(92,138,107,0.16)' }}>
                 <Typography variant="h5" sx={{ mb: 1.5 }}>Session Setup</Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
                   Choose a pattern and session length. The animation will follow your exact inhale/hold/exhale timings.
@@ -436,7 +509,7 @@ const BreathingExercise = () => {
                   p: { xs: 2, md: 3 },
                   borderRadius: 3,
                   background: 'rgba(248,247,255,0.88)',
-                  border: '1px solid rgba(124,111,224,0.16)',
+                  border: '1px solid rgba(92,138,107,0.16)',
                   minHeight: 430
                 }}
               >
@@ -458,30 +531,13 @@ const BreathingExercise = () => {
                   sx={{ height: 8, borderRadius: 999, mb: 3 }}
                 />
 
-                <Box sx={{ position: 'relative', width: 280, height: 280, mx: 'auto', mb: 3 }}>
-                  <Box
-                    sx={{
-                      position: 'absolute',
-                      inset: 0,
-                      borderRadius: '50%',
-                      background: `conic-gradient(rgba(124,111,224,0.72) ${Math.max(0, Math.min(100, phaseProgress))}%, rgba(124,111,224,0.12) 0)`,
-                      p: '10px'
-                    }}
-                  >
-                    <Box sx={{ width: '100%', height: '100%', borderRadius: '50%', bgcolor: 'rgba(255,255,255,0.52)' }} />
-                  </Box>
-
-                  <Box sx={{ position: 'absolute', inset: 30, display: 'grid', placeItems: 'center' }}>
-                    <BreathingOrb animate={phaseAnimation(currentPhase.key, currentPhase.duration)}>
-                      <Box>
-                        <Typography sx={{ fontSize: '1.25rem', fontWeight: 800, mb: 0.5 }}>{currentPhase.label}</Typography>
-                        <Typography sx={{ fontSize: '0.95rem', opacity: 0.9 }}>
-                          {isExerciseRunning ? `${phaseSecondsLeft}s` : 'Ready'}
-                        </Typography>
-                      </Box>
-                    </BreathingOrb>
-                  </Box>
-                </Box>
+                <BreathingStage
+                  phase={currentPhase.key}
+                  label={currentPhase.label}
+                  secondsLeft={phaseSecondsLeft}
+                  running={isExerciseRunning}
+                  duration={currentPhase.duration}
+                />
 
                 <Stack direction="row" spacing={1} sx={{ justifyContent: 'center', flexWrap: 'wrap' }}>
                   {phases.map((phase, index) => (
@@ -507,7 +563,7 @@ const BreathingExercise = () => {
           borderRadius: 3,
           overflow: 'hidden',
           background: 'rgba(255,255,255,0.72)',
-          border: '1px solid rgba(124,111,224,0.12)'
+          border: '1px solid rgba(92,138,107,0.12)'
         }}
       >
         <CardContent sx={{ p: { xs: 2.5, md: 4 } }}>
@@ -529,8 +585,8 @@ const BreathingExercise = () => {
                     borderRadius: 3,
                     p: 2.5,
                     background: section.color,
-                    border: '1px solid rgba(124,111,224,0.16)',
-                    boxShadow: '0 8px 24px rgba(124,111,224,0.10)'
+                    border: '1px solid rgba(92,138,107,0.16)',
+                    boxShadow: '0 8px 24px rgba(92,138,107,0.10)'
                   }}
                 >
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>

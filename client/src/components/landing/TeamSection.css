@@ -21,7 +21,7 @@
   background: var(--zen-surface);
   border-radius: var(--zen-radius-lg);
   padding: 40px 28px;
-  border: 1px solid rgba(124, 111, 224, 0.08);
+  border: 1px solid rgba(92, 138, 107, 0.08);
   box-shadow: var(--zen-shadow-sm);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   position: relative;

@@ -2,7 +2,7 @@ import asyncio
 import json
 import logging
 from typing import List, Optional, Dict, Any
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, status, Header, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
@@ -32,14 +32,33 @@ app = FastAPI(
     version="2.1.0",
 )
 
-# CORS Setup
+# CORS Setup — restrict to the Node API / client origins (not "*").
+_allowed_origins = [o.strip() for o in settings.allowed_origins.split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# ─── INTERNAL AUTH GUARD ───────────────────────────────────────────────────────
+def require_internal_secret(x_internal_secret: Optional[str] = Header(None)):
+    """
+    Guard that ensures requests carry the shared internal secret. This service
+    handles sensitive conversation data and must never be internet-facing or
+    callable by arbitrary clients. When `internal_api_secret` is unset (local
+    dev) the check is skipped so the service still runs standalone.
+    """
+    expected = settings.internal_api_secret
+    if not expected:
+        return  # dev mode: no secret configured
+    if x_internal_secret != expected:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Unauthorized: invalid or missing internal service secret.",
+        )
 
 # ─── PYDANTIC SCHEMAS ─────────────────────────────────────────────────────────
 
@@ -91,20 +110,20 @@ def health_check():
         "memory_store": True,
     }
 
-@app.get("/conversations/{conversation_id}")
+@app.get("/conversations/{conversation_id}", dependencies=[Depends(require_internal_secret)])
 def get_conversation(conversation_id: str):
     """Fetch persistent conversation history per conversation ID."""
     history = get_conversation_history(conversation_id, max_messages=20)
     return {"success": True, "conversation_id": conversation_id, "data": history}
 
-@app.delete("/conversations/{conversation_id}")
+@app.delete("/conversations/{conversation_id}", dependencies=[Depends(require_internal_secret)])
 def delete_conversation(conversation_id: str):
     """Clear conversation history for a given session."""
     clear_conversation_history(conversation_id)
     return {"success": True, "message": f"Cleared memory for conversation {conversation_id}"}
 
 
-@app.post("/initialize")
+@app.post("/initialize", dependencies=[Depends(require_internal_secret)])
 def initialize_llm():
     """Initialize & pre-warm AI models and vector store."""
     try:
@@ -116,7 +135,7 @@ def initialize_llm():
             detail=f"Initialization failed: {str(e)}"
         )
 
-@app.post("/chat", response_model=ChatResponse)
+@app.post("/chat", response_model=ChatResponse, dependencies=[Depends(require_internal_secret)])
 def chat_endpoint(request: ChatRequest):
     """
     Standard synchronous chat endpoint.
@@ -149,7 +168,7 @@ def chat_endpoint(request: ChatRequest):
             detail=f"Error processing chat message: {str(e)}"
         )
 
-@app.post("/chat/stream")
+@app.post("/chat/stream", dependencies=[Depends(require_internal_secret)])
 async def chat_stream_endpoint(request: ChatRequest):
     """
     Server-Sent Events (SSE) streaming chat endpoint.

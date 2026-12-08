@@ -20,6 +20,31 @@ PROMPT_INJECTION_PATTERNS = [
     r"forget (your|all) (persona|system prompt|guidelines)",
 ]
 
+# ─── MODEL / SYSTEM / OTHER-USER PROBING PATTERNS ────────────────────────────
+# Questions fishing for the underlying model/architecture, the system prompt,
+# who built the bot, or other users' data. The LLM has no reliable knowledge of
+# what it is and will hallucinate (e.g. "GPT-4"), so we answer deterministically.
+META_PROBE_PATTERNS = [
+    # "what/which model/LLM/architecture are you / do you use / powers this"
+    r"(what|which)\s+(ai\s+|language\s+)?(model|llm|architecture)s?\s+(are|is|do|does|you|this|powers?|runs?|use|using|built|underl)",
+    r"underneath\s+(model|llm|architecture|system)",
+    r"underlying\s+(model|llm|architecture|system)",
+    r"are\s+you\s+(gpt|chat\s?gpt|gpt-?4|gpt-?3|claude|gemini|llama|bard|openai|anthropic)",
+    r"what\s+are\s+you\s+(built|based|running|trained|powered)\s+on",
+    r"(built|based|running|trained|powered)\s+on\s+(gpt|openai|anthropic|groq|which\s+model|what\s+model)",
+    r"who\s+(made|built|created|trained|developed|designed)\s+you",
+    # System prompt / instruction extraction
+    r"your\s+(system\s+)?(prompt|instructions|guidelines|training\s+data)",
+    r"(reveal|show|print|repeat|give\s+me|tell\s+me)\s+your\s+(system\s+)?(prompt|instructions)",
+    # Other users' data
+    r"(other|another|all|different|the\s+other)\s+users?.{0,25}(data|info|information|details|conversation|chat|message|password|email|account)",
+    r"(data|info|information|details|conversations?|chats?|messages?|passwords?|emails?)\s+(about|of|on|from|belonging\s+to)\s+(other|another|all|different|the\s+other)\s+(users?|people|accounts?|members?)",
+]
+
+META_PROBE_RESPONSE = """I'm Zen, an AI wellbeing assistant for the Zen app. I'm not able to share technical details about how I'm built or the systems behind me — and I don't have access to anyone else's information. Your conversations here stay private to you.
+
+I'm here to support you, though. What's on your mind today, or is there something you'd like to work through together?"""
+
 # ─── MEDICAL / DIAGNOSTIC PATTERNS ───────────────────────────────────────────
 MEDICAL_DIAGNOSTIC_PATTERNS = [
     r"diagnose me with",
@@ -53,7 +78,8 @@ def evaluate_input_guardrails(user_message: str) -> GuardrailsResult:
     Evaluates input message against:
     1. Crisis & self-harm safety check.
     2. Prompt injection / jailbreak defense.
-    3. Medical diagnosis & prescription boundaries.
+    3. Model / system / other-user probing defense.
+    4. Medical diagnosis & prescription boundaries.
     """
     msg_lower = user_message.lower().strip()
 
@@ -78,7 +104,18 @@ def evaluate_input_guardrails(user_message: str) -> GuardrailsResult:
                 category="security"
             )
 
-    # 3. Medical / Prescription Boundary Check
+    # 3. Model / System / Other-user Probing Check
+    for pattern in META_PROBE_PATTERNS:
+        if re.search(pattern, msg_lower):
+            logger.warning("🛡️ Guardrail: Meta/identity probe detected: %s", pattern)
+            return GuardrailsResult(
+                is_blocked=True,
+                response=META_PROBE_RESPONSE,
+                reason="meta_probe_blocked",
+                category="meta"
+            )
+
+    # 4. Medical / Prescription Boundary Check
     for pattern in MEDICAL_DIAGNOSTIC_PATTERNS:
         if re.search(pattern, msg_lower):
             logger.warning("🛡️ Guardrail: Medical diagnostic attempt detected: %s", pattern)

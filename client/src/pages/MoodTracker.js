@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Psychology, TipsAndUpdates } from '@mui/icons-material';
 import { 
   Box, 
   Typography, 
@@ -280,10 +281,10 @@ const MoodTracker = () => {
           fill: true,
           backgroundColor: darkMode 
             ? 'rgba(138, 121, 240, 0.2)' 
-            : 'rgba(124, 111, 224, 0.2)',
-          borderColor: darkMode ? '#8a79f0' : '#7C6FE0',
+            : 'rgba(92, 138, 107, 0.2)',
+          borderColor: darkMode ? '#8a79f0' : '#5C8A6B',
           tension: 0.4,
-          pointBackgroundColor: darkMode ? '#8a79f0' : '#7C6FE0',
+          pointBackgroundColor: darkMode ? '#8a79f0' : '#5C8A6B',
           pointRadius: 4,
           pointHoverRadius: 6
         }
@@ -423,10 +424,10 @@ const MoodTracker = () => {
                             p: 1,
                             borderRadius: '50%',
                             bgcolor: selectedMood === mood.value 
-                              ? (darkMode ? 'rgba(138, 121, 240, 0.3)' : 'rgba(124, 111, 224, 0.2)')
+                              ? (darkMode ? 'rgba(138, 121, 240, 0.3)' : 'rgba(92, 138, 107, 0.2)')
                               : 'transparent',
                             border: selectedMood === mood.value 
-                              ? `2px solid ${darkMode ? '#8a79f0' : '#7C6FE0'}`
+                              ? `2px solid ${darkMode ? '#8a79f0' : '#5C8A6B'}`
                               : '2px solid transparent',
                             transition: 'all 0.2s ease'
                           }}
@@ -531,7 +532,7 @@ const MoodTracker = () => {
                     sx={{ 
                       p: 2, 
                       borderRadius: 2, 
-                      bgcolor: darkMode ? 'rgba(138, 121, 240, 0.1)' : 'rgba(124, 111, 224, 0.1)',
+                      bgcolor: darkMode ? 'rgba(138, 121, 240, 0.1)' : 'rgba(92, 138, 107, 0.1)',
                       height: '100%'
                     }}
                   >
@@ -555,7 +556,7 @@ const MoodTracker = () => {
                     sx={{ 
                       p: 2, 
                       borderRadius: 2, 
-                      bgcolor: darkMode ? 'rgba(138, 121, 240, 0.1)' : 'rgba(124, 111, 224, 0.1)',
+                      bgcolor: darkMode ? 'rgba(138, 121, 240, 0.1)' : 'rgba(92, 138, 107, 0.1)',
                       height: '100%'
                     }}
                   >
@@ -599,11 +600,11 @@ const MoodTracker = () => {
           overflow: 'hidden',
           mt: 3,
           background: darkMode
-            ? 'linear-gradient(135deg, rgba(124,111,224,0.18) 0%, rgba(135,211,248,0.10) 100%)'
-            : 'linear-gradient(135deg, rgba(124,111,224,0.08) 0%, rgba(135,211,248,0.06) 100%)',
+            ? 'linear-gradient(135deg, rgba(92,138,107,0.18) 0%, rgba(217,180,138,0.10) 100%)'
+            : 'linear-gradient(135deg, rgba(92,138,107,0.08) 0%, rgba(217,180,138,0.06) 100%)',
           border: darkMode
-            ? '1px solid rgba(155, 145, 232, 0.30)'
-            : '1px solid rgba(124, 111, 224, 0.20)'
+            ? '1px solid rgba(143, 184, 156, 0.30)'
+            : '1px solid rgba(92, 138, 107, 0.20)'
         }}
         component={motion.div}
         initial={{ opacity: 0, y: 20 }}
@@ -613,8 +614,8 @@ const MoodTracker = () => {
         <CardContent sx={{ p: 3 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Box sx={{ fontSize: '1.4rem' }}>🧠</Box>
-              <Typography variant="h5">AI Emotional Insights</Typography>
+              <Psychology sx={{ color: 'primary.main', fontSize: '1.6rem' }} />
+              <Typography variant="h5">Emotional Insights</Typography>
             </Box>
             <Button
               size="small"
@@ -714,7 +715,7 @@ const MoodTracker = () => {
                         label={trigger}
                         size="small"
                         sx={{
-                          bgcolor: darkMode ? 'rgba(124,111,224,0.2)' : 'rgba(124,111,224,0.1)',
+                          bgcolor: darkMode ? 'rgba(92,138,107,0.2)' : 'rgba(92,138,107,0.1)',
                           color: 'primary.main',
                           border: '1px solid',
                           borderColor: 'primary.light',
@@ -732,13 +733,13 @@ const MoodTracker = () => {
                   sx={{
                     p: 2,
                     borderRadius: 2,
-                    bgcolor: darkMode ? 'rgba(135,211,248,0.10)' : 'rgba(135,211,248,0.12)',
+                    bgcolor: darkMode ? 'rgba(217,180,138,0.10)' : 'rgba(217,180,138,0.12)',
                     border: '1px solid',
                     borderColor: 'secondary.dark'
                   }}
                 >
                   <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-                    💡 Recommendation
+                    <TipsAndUpdates sx={{ fontSize: '0.95rem', verticalAlign: 'text-bottom', mr: 0.5 }} />Recommendation
                   </Typography>
                   <Typography variant="body2">{aiInsights.recommendation}</Typography>
                 </Box>

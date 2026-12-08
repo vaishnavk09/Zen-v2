@@ -3,7 +3,7 @@ import {
   Box, Card, CardContent, Typography, TextField,
   Button, Chip, Alert, CircularProgress, Stack
 } from '@mui/material';
-import { Mail, Send, MessageCircle } from 'lucide-react';
+import { Mail, Send, MessageCircle, CheckCircle2 } from 'lucide-react';
 import axios from 'axios';
 
 const ContactPage = () => {
@@ -54,7 +54,9 @@ const ContactPage = () => {
 
           {success ? (
             <Box sx={{ textAlign: 'center', py: 4 }}>
-              <Typography variant="h2" sx={{ mb: 2 }}>🎉</Typography>
+              <Box sx={{ color: 'primary.main', mb: 2, display: 'flex', justifyContent: 'center' }}>
+                <CheckCircle2 size={56} strokeWidth={1.5} />
+              </Box>
               <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
                 Message Sent!
               </Typography>

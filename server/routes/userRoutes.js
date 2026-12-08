@@ -3,7 +3,10 @@ const {
   registerUser,
   loginUser,
   getMe,
-  logout
+  logout,
+  updatePreferences,
+  exportMyData,
+  deleteAccount
 } = require('../controllers/userController');
 const { protect } = require('../middleware/auth');
 
@@ -13,5 +16,8 @@ router.post('/register', registerUser);
 router.post('/login', loginUser);
 router.get('/me', protect, getMe);
 router.get('/logout', protect, logout);
+router.put('/me/preferences', protect, updatePreferences);
+router.get('/me/export', protect, exportMyData);
+router.delete('/me', protect, deleteAccount);
 
 module.exports = router; 

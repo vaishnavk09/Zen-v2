@@ -69,6 +69,11 @@ const UserSchema = new mongoose.Schema({
     emailUpdates: {
       type: Boolean,
       default: true
+    },
+    // When false, chat transcripts are NOT persisted (ephemeral conversations).
+    storeChatHistory: {
+      type: Boolean,
+      default: true
     }
   },
   lastActive: {
@@ -112,11 +117,12 @@ UserSchema.virtual('chatMessages', {
 // Encrypt password using bcrypt
 UserSchema.pre('save', async function(next) {
   if (!this.isModified('password')) {
-    next();
+    return next();
   }
 
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
+  next();
 });
 
 // Sign JWT and return

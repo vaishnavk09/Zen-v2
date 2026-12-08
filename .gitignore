@@ -34,4 +34,20 @@ Thumbs.db
 *.swo
 
 # MongoDB data directory
-/data/db 
+/data/db
+
+# Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Python virtual environments
+venv/
+env/
+ai_service/venv/
+
+# Python AI service local artifacts
+ai_service/conversations.db

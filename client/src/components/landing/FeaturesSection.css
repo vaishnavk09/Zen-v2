@@ -11,7 +11,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle at 1px 1px, rgba(124,111,224,0.08) 1px, transparent 0);
+  background-image: radial-gradient(circle at 1px 1px, rgba(92,138,107,0.08) 1px, transparent 0);
   background-size: 32px 32px;
   pointer-events: none;
 }
@@ -30,7 +30,7 @@
   background: var(--zen-glass-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(124, 111, 224, 0.10);
+  border: 1px solid rgba(92, 138, 107, 0.10);
   border-radius: var(--zen-radius-lg);
   padding: 32px;
   box-shadow: var(--zen-shadow-sm);
@@ -51,7 +51,7 @@
 .feature-card-zen:hover {
   transform: translateY(-8px);
   box-shadow: var(--zen-shadow-lg);
-  border-color: rgba(124, 111, 224, 0.20);
+  border-color: rgba(92, 138, 107, 0.20);
 }
 
 .feature-card-zen__icon {

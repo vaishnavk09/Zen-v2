@@ -20,6 +20,7 @@ import JournalDetail from './pages/JournalDetail';
 import MoodTracker from './pages/MoodTracker';
 import Chatbot from './pages/Chatbot';
 import BreathingExercise from './pages/BreathingExercise';
+import Settings from './pages/Settings';
 import NotFound from './pages/NotFound';
 import LandingPage from './pages/LandingPage';
 import ContactPage from './pages/ContactPage';
@@ -43,24 +44,24 @@ const AppContent = () => {
       palette: {
         mode: darkMode ? 'dark' : 'light',
         primary: {
-          main: '#7C6FE0',
-          light: '#9B91E8',
-          dark: '#5A4ABF',
+          main: '#5C8A6B',
+          light: '#8FB89C',
+          dark: '#3E6A4E',
           contrastText: '#FFFFFF',
         },
         secondary: {
-          main: '#87D3F8',
-          light: '#C3E9FB',
-          dark: '#4ABCF4',
-          contrastText: '#1A1A2E',
+          main: '#D9B48A',
+          light: '#EBD9C2',
+          dark: '#C79A6A',
+          contrastText: '#23302A',
         },
         background: {
-          default: darkMode ? '#171426' : '#F8F7FF',
-          paper:   darkMode ? '#221D35' : '#FFFFFF',
+          default: darkMode ? '#141E18' : '#F6F8F4',
+          paper:   darkMode ? '#1F2B24' : '#FFFFFF',
         },
         text: {
-          primary:   darkMode ? '#F0EFFE' : '#1A1A2E',
-          secondary: darkMode ? '#9B91E8' : '#64607A',
+          primary:   darkMode ? '#ECF2EE' : '#23302A',
+          secondary: darkMode ? '#8FB89C' : '#596860',
         },
       },
       typography: {
@@ -69,48 +70,53 @@ const AppContent = () => {
         fontWeightRegular: 400,
         fontWeightMedium:  600,
         fontWeightBold:    700,
-        h1: { fontFamily: "'Urbanist', sans-serif", fontWeight: 800 },
-        h2: { fontFamily: "'Urbanist', sans-serif", fontWeight: 700 },
-        h3: { fontFamily: "'Urbanist', sans-serif", fontWeight: 700 },
-        h4: { fontFamily: "'Urbanist', sans-serif", fontWeight: 600 },
-        h5: { fontFamily: "'Urbanist', sans-serif", fontWeight: 600 },
-        h6: { fontFamily: "'Urbanist', sans-serif", fontWeight: 600 },
-        body1: { fontFamily: "'Lato', sans-serif", fontWeight: 400 },
-        body2: { fontFamily: "'Lato', sans-serif", fontWeight: 400 },
+        // Display headings — Fraunces serif for a calm, editorial character
+        h1: { fontFamily: "'Fraunces', Georgia, serif", fontWeight: 600, lineHeight: 1.08, letterSpacing: '-0.012em' },
+        h2: { fontFamily: "'Fraunces', Georgia, serif", fontWeight: 600, lineHeight: 1.12, letterSpacing: '-0.006em' },
+        h3: { fontFamily: "'Fraunces', Georgia, serif", fontWeight: 600, lineHeight: 1.18 },
+        // UI-level headings stay in Urbanist for legibility in forms & cards
+        h4: { fontFamily: "'Urbanist', sans-serif", fontWeight: 700, lineHeight: 1.25, letterSpacing: '-0.004em' },
+        h5: { fontFamily: "'Urbanist', sans-serif", fontWeight: 700, lineHeight: 1.3 },
+        h6: { fontFamily: "'Urbanist', sans-serif", fontWeight: 600, lineHeight: 1.4 },
+        subtitle1: { fontFamily: "'Urbanist', sans-serif", fontWeight: 600 },
+        subtitle2: { fontFamily: "'Urbanist', sans-serif", fontWeight: 600 },
+        button: { fontFamily: "'Urbanist', sans-serif", fontWeight: 700, letterSpacing: '0.01em' },
+        body1: { fontFamily: "'Lato', sans-serif", fontWeight: 400, lineHeight: 1.65 },
+        body2: { fontFamily: "'Lato', sans-serif", fontWeight: 400, lineHeight: 1.6 },
       },
       shape: { borderRadius: 16 },
       shadows: [
         'none',
-        '0 2px 12px rgba(124, 111, 224, 0.08)',
-        '0 4px 18px rgba(124, 111, 224, 0.10)',
-        '0 8px 26px rgba(124, 111, 224, 0.12)',
-        '0 12px 32px rgba(124, 111, 224, 0.14)',
-        '0 16px 38px rgba(124, 111, 224, 0.16)',
-        '0 20px 44px rgba(124, 111, 224, 0.18)',
-        '0 22px 48px rgba(124, 111, 224, 0.20)',
-        '0 24px 52px rgba(124, 111, 224, 0.22)',
-        '0 26px 56px rgba(124, 111, 224, 0.24)',
-        '0 28px 60px rgba(124, 111, 224, 0.26)',
-        '0 30px 64px rgba(124, 111, 224, 0.28)',
-        '0 32px 68px rgba(124, 111, 224, 0.30)',
-        '0 34px 72px rgba(124, 111, 224, 0.32)',
-        '0 36px 76px rgba(124, 111, 224, 0.34)',
-        '0 38px 80px rgba(124, 111, 224, 0.36)',
-        '0 40px 84px rgba(124, 111, 224, 0.38)',
-        '0 42px 88px rgba(124, 111, 224, 0.40)',
-        '0 44px 92px rgba(124, 111, 224, 0.42)',
-        '0 46px 96px rgba(124, 111, 224, 0.44)',
-        '0 48px 100px rgba(124, 111, 224, 0.46)',
-        '0 50px 104px rgba(124, 111, 224, 0.48)',
-        '0 52px 108px rgba(124, 111, 224, 0.50)',
-        '0 54px 112px rgba(124, 111, 224, 0.52)',
-        '0 56px 116px rgba(124, 111, 224, 0.54)',
+        '0 2px 12px rgba(92, 138, 107, 0.08)',
+        '0 4px 18px rgba(92, 138, 107, 0.10)',
+        '0 8px 26px rgba(92, 138, 107, 0.12)',
+        '0 12px 32px rgba(92, 138, 107, 0.14)',
+        '0 16px 38px rgba(92, 138, 107, 0.16)',
+        '0 20px 44px rgba(92, 138, 107, 0.18)',
+        '0 22px 48px rgba(92, 138, 107, 0.20)',
+        '0 24px 52px rgba(92, 138, 107, 0.22)',
+        '0 26px 56px rgba(92, 138, 107, 0.24)',
+        '0 28px 60px rgba(92, 138, 107, 0.26)',
+        '0 30px 64px rgba(92, 138, 107, 0.28)',
+        '0 32px 68px rgba(92, 138, 107, 0.30)',
+        '0 34px 72px rgba(92, 138, 107, 0.32)',
+        '0 36px 76px rgba(92, 138, 107, 0.34)',
+        '0 38px 80px rgba(92, 138, 107, 0.36)',
+        '0 40px 84px rgba(92, 138, 107, 0.38)',
+        '0 42px 88px rgba(92, 138, 107, 0.40)',
+        '0 44px 92px rgba(92, 138, 107, 0.42)',
+        '0 46px 96px rgba(92, 138, 107, 0.44)',
+        '0 48px 100px rgba(92, 138, 107, 0.46)',
+        '0 50px 104px rgba(92, 138, 107, 0.48)',
+        '0 52px 108px rgba(92, 138, 107, 0.50)',
+        '0 54px 112px rgba(92, 138, 107, 0.52)',
+        '0 56px 116px rgba(92, 138, 107, 0.54)',
       ],
       components: {
         MuiCssBaseline: {
           styleOverrides: {
             body: {
-              background: darkMode ? '#171426' : '#F8F7FF',
+              background: darkMode ? '#141E18' : '#F6F8F4',
               minHeight: '100vh',
             },
             '#root': {
@@ -124,10 +130,10 @@ const AppContent = () => {
               background: darkMode ? 'rgba(26, 21, 45, 0.80)' : 'rgba(255, 255, 255, 0.78)',
               backdropFilter: 'blur(14px)',
               WebkitBackdropFilter: 'blur(14px)',
-              color: darkMode ? '#F0EFFE' : '#1A1A2E',
+              color: darkMode ? '#ECF2EE' : '#23302A',
               borderBottom: darkMode
-                ? '1px solid rgba(155, 145, 232, 0.20)'
-                : '1px solid rgba(124, 111, 224, 0.16)',
+                ? '1px solid rgba(143, 184, 156, 0.20)'
+                : '1px solid rgba(92, 138, 107, 0.16)',
             },
           },
         },
@@ -138,8 +144,8 @@ const AppContent = () => {
               backdropFilter: 'blur(14px)',
               WebkitBackdropFilter: 'blur(14px)',
               borderRight: darkMode
-                ? '1px solid rgba(155, 145, 232, 0.20)'
-                : '1px solid rgba(124, 111, 224, 0.16)',
+                ? '1px solid rgba(143, 184, 156, 0.20)'
+                : '1px solid rgba(92, 138, 107, 0.16)',
             },
           },
         },
@@ -147,10 +153,10 @@ const AppContent = () => {
           styleOverrides: {
             root: {
               backgroundImage: 'none',
-              background: darkMode ? '#221D35' : '#FFFFFF',
+              background: darkMode ? '#1F2B24' : '#FFFFFF',
               border: darkMode
-                ? '1px solid rgba(155, 145, 232, 0.18)'
-                : '1px solid rgba(124, 111, 224, 0.10)',
+                ? '1px solid rgba(143, 184, 156, 0.18)'
+                : '1px solid rgba(92, 138, 107, 0.10)',
             },
           },
         },
@@ -158,10 +164,10 @@ const AppContent = () => {
           styleOverrides: {
             root: {
               backgroundImage: 'none',
-              background: darkMode ? '#221D35' : '#FFFFFF',
+              background: darkMode ? '#1F2B24' : '#FFFFFF',
               border: darkMode
-                ? '1px solid rgba(155, 145, 232, 0.18)'
-                : '1px solid rgba(124, 111, 224, 0.10)',
+                ? '1px solid rgba(143, 184, 156, 0.18)'
+                : '1px solid rgba(92, 138, 107, 0.10)',
             },
           },
         },
@@ -175,45 +181,45 @@ const AppContent = () => {
               paddingInline: '1rem',
               transition: 'all 0.2s ease',
               '&.Mui-disabled': {
-                background: darkMode ? 'rgba(155, 145, 232, 0.18)' : 'rgba(124, 111, 224, 0.16)',
+                background: darkMode ? 'rgba(143, 184, 156, 0.18)' : 'rgba(92, 138, 107, 0.16)',
                 color: darkMode ? 'rgba(240, 239, 255, 0.55)' : 'rgba(26, 26, 46, 0.45)',
               },
             },
             containedPrimary: {
               backgroundImage: 'none',
-              backgroundColor: '#7C6FE0',
+              backgroundColor: '#5C8A6B',
               color: '#FFFFFF',
-              boxShadow: '0 8px 20px rgba(124, 111, 224, 0.26)',
+              boxShadow: '0 8px 20px rgba(92, 138, 107, 0.26)',
               '&:hover': {
-                backgroundColor: '#5A4ABF',
-                boxShadow: '0 10px 24px rgba(124, 111, 224, 0.34)',
+                backgroundColor: '#3E6A4E',
+                boxShadow: '0 10px 24px rgba(92, 138, 107, 0.34)',
               },
             },
             containedSecondary: {
               backgroundImage: 'none',
-              backgroundColor: '#87D3F8',
-              color: '#1A1A2E',
-              boxShadow: '0 8px 20px rgba(135, 211, 248, 0.30)',
+              backgroundColor: '#D9B48A',
+              color: '#23302A',
+              boxShadow: '0 8px 20px rgba(217, 180, 138, 0.30)',
               '&:hover': {
-                backgroundColor: '#4ABCF4',
-                boxShadow: '0 10px 24px rgba(135, 211, 248, 0.36)',
+                backgroundColor: '#C79A6A',
+                boxShadow: '0 10px 24px rgba(217, 180, 138, 0.36)',
               },
             },
             outlined: {
               borderWidth: '1px',
-              borderColor: darkMode ? 'rgba(155, 145, 232, 0.45)' : 'rgba(124, 111, 224, 0.42)',
-              color: darkMode ? '#D9D4FF' : '#5A4ABF',
+              borderColor: darkMode ? 'rgba(143, 184, 156, 0.45)' : 'rgba(92, 138, 107, 0.42)',
+              color: darkMode ? '#D9D4FF' : '#3E6A4E',
               backgroundColor: darkMode ? 'rgba(22, 18, 36, 0.24)' : 'rgba(255, 255, 255, 0.55)',
               '&:hover': {
                 borderWidth: '1px',
-                borderColor: darkMode ? 'rgba(155, 145, 232, 0.70)' : 'rgba(124, 111, 224, 0.70)',
-                backgroundColor: darkMode ? 'rgba(155, 145, 232, 0.14)' : 'rgba(124, 111, 224, 0.10)',
+                borderColor: darkMode ? 'rgba(143, 184, 156, 0.70)' : 'rgba(92, 138, 107, 0.70)',
+                backgroundColor: darkMode ? 'rgba(143, 184, 156, 0.14)' : 'rgba(92, 138, 107, 0.10)',
               },
             },
             text: {
-              color: darkMode ? '#D9D4FF' : '#5A4ABF',
+              color: darkMode ? '#D9D4FF' : '#3E6A4E',
               '&:hover': {
-                backgroundColor: darkMode ? 'rgba(155, 145, 232, 0.16)' : 'rgba(124, 111, 224, 0.10)',
+                backgroundColor: darkMode ? 'rgba(143, 184, 156, 0.16)' : 'rgba(92, 138, 107, 0.10)',
               },
             },
             sizeLarge: {
@@ -238,7 +244,7 @@ const AppContent = () => {
               borderRadius: 14,
               background: darkMode ? 'rgba(18, 16, 31, 0.48)' : 'rgba(255, 255, 255, 0.66)',
               '& fieldset': {
-                borderColor: darkMode ? 'rgba(155, 145, 232, 0.28)' : 'rgba(124, 111, 224, 0.24)',
+                borderColor: darkMode ? 'rgba(143, 184, 156, 0.28)' : 'rgba(92, 138, 107, 0.24)',
               },
             },
           },
@@ -271,6 +277,7 @@ const AppContent = () => {
               <Route path="/mood" element={<MoodTracker />} />
               <Route path="/chatbot" element={<Chatbot />} />
               <Route path="/breathing" element={<BreathingExercise />} />
+              <Route path="/settings" element={<Settings />} />
               <Route path="/contact" element={<ContactPage />} />
             </Route>
 

@@ -1,4 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import {
+  SentimentVerySatisfied,
+  SentimentSatisfiedAlt,
+  SentimentNeutral,
+  SentimentDissatisfied,
+  SentimentVeryDissatisfied,
+} from '@mui/icons-material';
 import { 
   Box, 
   Typography, 
@@ -179,13 +186,14 @@ const JournalForm = ({ isEditing = false }) => {
     }
   };
   
-  // Get mood emoji based on value
-  const getMoodEmoji = (value) => {
-    if (value >= 8) return '😄';
-    if (value >= 6) return '🙂';
-    if (value >= 4) return '😐';
-    if (value >= 2) return '😔';
-    return '😢';
+  // Get mood icon based on value
+  const getMoodIcon = (value, sx = {}) => {
+    const style = { fontSize: '2.6rem', ...sx };
+    if (value >= 8) return <SentimentVerySatisfied sx={style} />;
+    if (value >= 6) return <SentimentSatisfiedAlt sx={style} />;
+    if (value >= 4) return <SentimentNeutral sx={style} />;
+    if (value >= 2) return <SentimentDissatisfied sx={style} />;
+    return <SentimentVeryDissatisfied sx={style} />;
   };
   
   // Get mood label based on value
@@ -317,9 +325,9 @@ const JournalForm = ({ isEditing = false }) => {
               </Typography>
               
               <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
-                <Typography variant="h2" sx={{ display: 'flex', alignItems: 'center' }}>
-                  {getMoodEmoji(mood)}
-                </Typography>
+                <Box sx={{ display: 'flex', alignItems: 'center', color: 'primary.main' }}>
+                  {getMoodIcon(mood)}
+                </Box>
               </Box>
               
               <Box sx={{ px: 2 }}>
@@ -350,12 +358,12 @@ const JournalForm = ({ isEditing = false }) => {
                   mt: 3, 
                   p: 2, 
                   borderRadius: 2, 
-                  bgcolor: darkMode ? 'rgba(155, 145, 232, 0.16)' : 'rgba(124, 111, 224, 0.10)',
+                  bgcolor: darkMode ? 'rgba(143, 184, 156, 0.16)' : 'rgba(92, 138, 107, 0.10)',
                   display: 'flex',
                   alignItems: 'center'
                 }}
               >
-                <HeartIcon sx={{ mr: 2, color: darkMode ? '#C7BFFF' : '#5A4ABF' }} />
+                <HeartIcon sx={{ mr: 2, color: darkMode ? '#C7BFFF' : '#3E6A4E' }} />
                 <Typography>
                   You're feeling <strong>{getMoodLabel(mood)}</strong> today
                 </Typography>
